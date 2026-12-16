@@ -1,0 +1,21 @@
+* text=auto
+
+*.bat text eol=crlf
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+
+*.exe binary
+*.dll binary
+*.pyd binary
+*.cat binary
+*.zip binary
+*.png binary
+
+# Keep the bundled runtime byte-for-byte identical across platforms.
+DouyinSaver/runtime/** -text

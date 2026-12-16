@@ -1,0 +1,40 @@
+name: Build Release Package
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create release archive
+        shell: pwsh
+        run: |
+          $cacheDirs = Get-ChildItem -Path "DouyinSaver" -Directory -Recurse -Filter "__pycache__"
+          foreach ($dir in $cacheDirs) {
+            Remove-Item -LiteralPath $dir.FullName -Recurse -Force
+          }
+          $archive = "抖存-${{ github.ref_name }}.zip"
+          Compress-Archive -Path "DouyinSaver" -DestinationPath $archive -CompressionLevel Optimal
+          Get-Item -LiteralPath $archive | Select-Object Name, Length
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $asset = Get-ChildItem -Path "抖存-*.zip" | Select-Object -First 1
+          if (-not $asset) {
+            throw "Release archive was not created."
+          }
+          gh release create "${{ github.ref_name }}" $asset.FullName `
+            --title "抖存 ${{ github.ref_name }}" `
+            --generate-notes

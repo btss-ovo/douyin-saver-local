@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f1e7">
+  <title>抖存 · 本地抖音视频保存工具</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="page-glow glow-a" aria-hidden="true"></div>
+  <div class="page-glow glow-b" aria-hidden="true"></div>
+
+  <header class="topbar shell">
+    <a class="brand" href="/" aria-label="抖存首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44" role="img">
+          <path d="M13 8.5h18a4.5 4.5 0 0 1 4.5 4.5v18a4.5 4.5 0 0 1-4.5 4.5H13A4.5 4.5 0 0 1 8.5 31V13A4.5 4.5 0 0 1 13 8.5Z" class="logo-frame"/>
+          <path d="M19 15.2v13.6l11.2-6.8L19 15.2Z" class="logo-play"/>
+          <path d="M30.5 5.5 32 9l3.5 1.5L32 12l-1.5 3.5L29 12l-3.5-1.5L29 9l1.5-3.5Z" class="logo-spark"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>抖存</strong>
+        <small>本地视频保存工具</small>
+      </span>
+    </a>
+    <div class="top-actions">
+      <span class="local-pill"><i aria-hidden="true"></i>仅在本机运行</span>
+      <button class="engine-button" id="updateBtn" type="button" title="从官方免费软件源检查解析引擎更新">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>
+        <span>引擎 <b id="engineVersion">检查中</b></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow"><span></span>完全免费 · 无需账号 · 不上传云端</div>
+      <h1>粘一下，把喜欢的<br><em>视频留在电脑里。</em></h1>
+      <p class="hero-lead">把抖音分享链接或整段分享文字粘贴进来。解析、保存都在这台电脑上完成，默认存到“下载 → 抖音保存”。</p>
+      <div class="hero-tags" aria-label="工具特点">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>一次安装</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>永久免费</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>没有次数限制</span>
+      </div>
+    </section>
+
+    <section class="panel input-panel" aria-labelledby="pasteTitle">
+      <div class="panel-heading">
+        <span class="step-number">01</span>
+        <div>
+          <h2 id="pasteTitle">粘贴分享内容</h2>
+          <p>短链接、完整视频链接、整段复制口令都可以。</p>
+        </div>
+      </div>
+
+      <div class="paste-box">
+        <textarea id="linkInput" rows="4" spellcheck="false" autocomplete="off" placeholder="例如：3.87 复制打开抖音，看看【某某的作品】…… https://v.douyin.com/xxxx/ ……"></textarea>
+        <button class="paste-button" id="pasteBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h6M9 3h6a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1V5a2 2 0 0 1 2-2Z"/><path d="M8 11h8M8 15h6"/></svg>
+          粘贴
+        </button>
+      </div>
+
+      <div class="options-row">
+        <label class="select-field" for="browserSelect">
+          <span class="select-label">需要登录或验证时使用</span>
+          <span class="select-wrap">
+            <select id="browserSelect" aria-describedby="browserHint"></select>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+          </span>
+        </label>
+        <button class="secondary-button dedicated-button" id="openDedicatedBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H4zM9 21h6M12 17v4"/><path d="M9 9.5h6M9 12.5h4"/></svg>
+          打开专用登录窗口
+        </button>
+      </div>
+      <p class="field-hint" id="browserHint">默认会自动解析；遇到新版网页验证时，工具会在本机启动隐藏 Edge 页面完成。只有登录可见作品才需要专用窗口，工具不会上传 Cookie。</p>
+
+      <div class="submit-row">
+        <button class="primary-button" id="parseBtn" type="button">
+          <span class="button-label">解析视频</span>
+          <span class="button-spinner" aria-hidden="true"></span>
+          <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <span class="shortcut-note">粘贴链接后会自动开始解析</span>
+      </div>
+
+      <div class="notice error-notice" id="errorBox" role="alert" hidden>
+        <span class="notice-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.2"/><circle cx="12" cy="12" r="9"/></svg>
+        </span>
+        <div class="notice-copy">
+          <strong id="errorTitle">没能完成</strong>
+          <p id="errorMessage"></p>
+          <p class="notice-hint" id="errorHint"></p>
+        </div>
+        <button class="text-button" id="copyErrorBtn" type="button">复制提示</button>
+      </div>
+    </section>
+
+    <section class="panel loading-panel" id="loadingCard" aria-live="polite" hidden>
+      <div class="radar" aria-hidden="true">
+        <span class="radar-ring ring-one"></span>
+        <span class="radar-ring ring-two"></span>
+        <span class="radar-core">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z"/></svg>
+        </span>
+        <span class="scan-line"></span>
+      </div>
+      <div class="loading-copy">
+        <span class="step-kicker">正在解析</span>
+        <h2 id="loadingTitle">正在读懂这条抖音链接…</h2>
+        <p id="loadingMessage">正在向抖音查询视频信息，通常只需要几秒钟。</p>
+      </div>
+    </section>
+
+    <section class="panel result-panel" id="resultCard" aria-labelledby="resultTitle" hidden>
+      <div class="result-heading">
+        <div class="panel-heading compact">
+          <span class="step-number">02</span>
+          <div>
+            <h2 id="resultTitle">选择画质并保存</h2>
+            <p>已识别视频信息，选择一个版本后保存到电脑。</p>
+          </div>
+        </div>
+        <button class="text-button new-link-button" id="newLinkBtn" type="button">换一个链接</button>
+      </div>
+
+      <div class="result-grid">
+        <div class="preview-column">
+          <div class="cover-frame">
+            <img id="coverImg" alt="视频封面" hidden>
+            <div class="cover-fallback" id="coverFallback" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><rect x="10" y="12" width="44" height="40" rx="10"/><path d="M27 23v18l15-9-15-9Z"/><path d="m49 7 1.6 4.4L55 13l-4.4 1.6L49 19l-1.6-4.4L43 13l4.4-1.6L49 7Z"/></svg>
+              <span>封面加载中</span>
+            </div>
+            <span class="duration-badge" id="durationBadge" hidden>00:00</span>
+            <span class="local-ribbon"><i></i>本机解析</span>
+          </div>
+          <dl class="meta-list">
+            <div><dt>作者</dt><dd id="authorName">—</dd></div>
+            <div><dt>视频编号</dt><dd id="videoId">—</dd></div>
+            <div><dt>保存位置</dt><dd>仅在当前电脑</dd></div>
+          </dl>
+        </div>
+
+        <div class="detail-column">
+          <div class="title-block">
+            <span class="source-tag">抖音视频</span>
+            <h3 id="videoTitle">—</h3>
+            <div class="stats-row" id="statsRow" aria-label="视频互动数据"></div>
+          </div>
+
+          <div class="quality-block">
+            <div class="section-label-row">
+              <h4>选择画质</h4>
+              <span>优先兼容 Windows 播放</span>
+            </div>
+            <div class="quality-list" id="qualityList" role="radiogroup" aria-label="视频画质"></div>
+            <p class="quality-note" id="qualityNote"></p>
+          </div>
+
+          <div class="folder-block">
+            <label for="outputDir">保存到文件夹</label>
+            <div class="folder-input-row">
+              <span class="folder-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3.5 7.5h6l2-2h9v13h-17v-11Z"/></svg>
+              </span>
+              <input id="outputDir" type="text" spellcheck="false" autocomplete="off" aria-describedby="folderHint">
+              <button class="small-button" id="resetOutputBtn" type="button">恢复默认</button>
+            </div>
+            <p class="field-hint" id="folderHint">如果文件夹不存在，保存时会自动创建。</p>
+          </div>
+
+          <div class="download-row">
+            <button class="primary-button save-button" id="downloadBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+              <span class="button-label">保存视频到电脑</span>
+              <span class="button-spinner" aria-hidden="true"></span>
+            </button>
+            <span class="download-note">不需要充值，也没有下载次数限制</span>
+          </div>
+
+          <div class="job-panel" id="jobPanel" aria-live="polite" hidden>
+            <div class="job-top">
+              <div>
+                <span class="job-kicker" id="jobKicker">正在保存</span>
+                <h4 id="jobTitle">准备下载…</h4>
+              </div>
+              <strong class="job-percent" id="jobPercent">0%</strong>
+            </div>
+            <progress id="jobProgress" max="100" value="0">0%</progress>
+            <div class="job-meta">
+              <span id="jobSize">等待服务器响应</span>
+              <span id="jobSpeed"></span>
+              <span id="jobEta"></span>
+            </div>
+            <div class="job-actions" id="jobActions" hidden>
+              <button class="primary-button compact-button" id="openVideoBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg>
+                打开视频
+              </button>
+              <button class="secondary-button compact-button" id="openFolderBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h6l2-2h9v13h-17v-11Z"/></svg>
+                打开所在文件夹
+              </button>
+              <span class="saved-path" id="savedPath"></span>
+            </div>
+            <div class="job-note">
+              <button class="text-button" id="cancelJobBtn" type="button">取消下载</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="help-panel">
+      <div class="help-intro">
+        <span class="help-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9.5 9a2.6 2.6 0 1 1 4.2 2c-1.1.8-1.7 1.3-1.7 2.5M12 17.3v.2"/><circle cx="12" cy="12" r="9"/></svg>
+        </span>
+        <div>
+          <h2>解析失败？按这三步处理</h2>
+          <p>抖音偶尔会提高网页验证要求，这不是收费项目，也不需要购买任何软件。</p>
+        </div>
+      </div>
+      <ol class="help-steps">
+        <li><b>1</b><span><strong>换用专用窗口</strong><small>点“打开专用登录窗口”，访问抖音页面后关掉窗口，再选择“本工具专用窗口”重新解析。</small></span></li>
+        <li><b>2</b><span><strong>再点一下更新引擎</strong><small>页面右上角会从官方免费源更新解析规则，不需要重新安装工具。</small></span></li>
+        <li><b>3</b><span><strong>确认作品类型</strong><small>图文、直播回放、私密或已删除作品不能按普通视频保存。</small></span></li>
+      </ol>
+    </section>
+
+    <section class="history-section" aria-labelledby="historyTitle">
+      <div class="section-heading">
+        <div>
+          <span class="step-kicker">保存记录</span>
+          <h2 id="historyTitle">最近保存的视频</h2>
+          <p>记录只保存在这台电脑上，最多保留最近 50 条。</p>
+        </div>
+        <button class="text-button danger-text" id="clearHistoryBtn" type="button" hidden>清空记录</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-history">
+          <span aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="11" y="12" width="42" height="40" rx="11"/><path d="M27 23v18l15-9-15-9Z"/></svg></span>
+          <div><strong>这里还没有保存记录</strong><p>保存第一个视频后，可以在这里直接打开视频或所在文件夹。</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer shell">
+    <p>抖存完全在本机运行 · 不需要注册、充值或订阅</p>
+    <p>请仅保存你有权保存和使用的内容，尊重原作者与平台规则。</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
